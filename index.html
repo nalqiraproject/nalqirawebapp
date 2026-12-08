@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nalqira — Play • Learn • Grow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+</head>
+<body>
+  <!-- DEKORASI LATAR ORGANIK HALUS -->
+  <div class="bg-shape bg-shape-1"></div>
+  <div class="bg-shape bg-shape-2"></div>
+
+  <!-- HUD ATAS -->
+  <div class="hud-header">
+    <div class="hud-group">
+      <button type="button" id="btn-back" class="btn-tactile btn-icon-ivory hidden" aria-label="Kembali">⬅</button>
+      <button type="button" id="btn-fullscreen" class="btn-tactile btn-icon-ivory" title="Layar Penuh">⛶</button>
+      <div id="hud-brand-badge" class="hud-brand-pill hidden">
+        <img id="hud-logo-img" alt="Nalqira" class="hud-logo-mini">
+        <span class="hud-brand-text">Nalqira</span>
+      </div>
+    </div>
+
+    <div id="hud-banner" class="instruction-pill hidden">
+      <span class="pulse-dot"></span>
+      <p id="banner-instruction">Ayo ketuk gambarnya untuk berkenalan!</p>
+    </div>
+
+    <div class="hud-group">
+      <div class="star-counter">
+        <span class="star-icon">⭐</span>
+        <span id="star-count">120</span>
+      </div>
+      <button type="button" id="btn-mute" class="btn-tactile btn-icon-ivory" aria-label="Suara">🔊</button>
+    </div>
+  </div>
+
+  <!-- LAYAR 1: BERANDA BRAND NALQIRA -->
+  <div id="screen-home" class="screen">
+    <div class="brand-hero">
+      <div class="logo-emblem-box">
+        <img id="main-logo-img" alt="Logo Nalqira" class="main-logo-img">
+        <svg id="main-logo-fallback" class="main-logo-svg hidden" viewBox="0 0 64 64" fill="none">
+          <rect width="64" height="64" rx="18" fill="#354D45"/>
+          <path d="M16 20C22 18 28 20 32 24C36 20 42 18 48 20V44C42 42 36 44 32 48C28 44 22 42 16 44V20Z" stroke="#E7E3D8" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M23 38V26L41 38V26" stroke="#E0A948" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand-text-group">
+        <span class="brand-eyebrow">NALQIRA KIDS</span>
+        <h1 id="main-app-title" class="main-title">Dunia Satwa</h1>
+      </div>
+    </div>
+
+    <div id="category-tabs" class="category-bar">
+      <button type="button" class="cat-pill active" data-cat="satwa">
+        <span class="cat-emoji">🦁</span>
+        <span>Satwa</span>
+      </button>
+      <button type="button" class="cat-pill" data-cat="buah">
+        <span class="cat-emoji">🍎</span>
+        <span>Buah</span>
+      </button>
+      <button type="button" class="cat-pill" data-cat="kendaraan">
+        <span class="cat-emoji">🚗</span>
+        <span>Kendaraan</span>
+      </button>
+      <button type="button" class="cat-pill" data-cat="benda">
+        <span class="cat-emoji">🧸</span>
+        <span>Benda</span>
+      </button>
+    </div>
+
+    <div class="portal-grid">
+      <div id="portal-explore" class="mode-card mode-explore">
+        <div class="mode-badge">Mode Belajar</div>
+        <div id="portal-explore-icon" class="mode-visual">🦁</div>
+        <div class="mode-title">Kenal Nama</div>
+        <div class="mode-desc">Sentuh gambar & dengarkan suaranya</div>
+      </div>
+
+      <div id="portal-quiz" class="mode-card mode-quiz">
+        <div class="mode-badge badge-gold">Mode Bermain</div>
+        <div class="mode-visual">🎯</div>
+        <div class="mode-title">Tebak Gambar</div>
+        <div class="mode-desc">Temukan gambar sesuai pertanyaan</div>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="status-pill-box">
+        <span class="status-avatar">🌿</span>
+        <div id="loading-status" class="status-text">Menyiapkan ruang belajar Nalqira...</div>
+      </div>
+
+      <button type="button" id="btn-start-main" class="btn-tactile btn-primary-forest">
+        <span>▶</span>
+        <span>Mulai Belajar</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- LAYAR 2: PAPAN PERMAINAN -->
+  <div id="screen-game" class="screen hidden">
+    <div class="game-layout">
+      <div id="swipe-board-container" class="storybook-board">
+        <div id="animals-board" class="cards-grid"></div>
+
+        <div id="pagination-bar" class="pagination-controls">
+          <button type="button" id="btn-prev-page" class="btn-tactile btn-page-nav">◀</button>
+          <span id="page-indicator" class="page-indicator">Geser papan • Hal 1</span>
+          <button type="button" id="btn-next-page" class="btn-tactile btn-page-nav">▶</button>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="focus-card">
+          <div id="side-label" class="focus-label">Fokus Objek</div>
+          <div id="active-animal-visual" class="focus-visual">🐾</div>
+          <div id="active-animal-name" class="focus-name">Pilih Gambar</div>
+        </div>
+
+        <button type="button" id="btn-replay-audio" class="btn-tactile btn-sound-gold" title="Ulangi Suara">
+          <span>🔊</span>
+          <span class="sound-btn-label">Ulangi</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYAR 3: KEMENANGAN -->
+  <div id="screen-reward" class="reward-screen hidden">
+    <div class="reward-card">
+      <div class="reward-trophy">🌟</div>
+      <div class="reward-tag">LUAR BIASA!</div>
+      <h2 class="reward-heading">Hebat Sekali!</h2>
+      <p class="reward-sub">Kamu berhasil menyelesaikan petualangan belajar hari ini.</p>
+      <div class="reward-stars-earned">
+        <span>⭐</span>
+        <span>+20 Bintang</span>
+      </div>
+      <div class="reward-buttons">
+        <button type="button" id="btn-reward-home" class="btn-tactile btn-secondary-sand">🏠 Beranda</button>
+        <button type="button" id="btn-reward-next" class="btn-tactile btn-primary-forest">➜ Main Lagi</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/js/config.js" defer></script>
+  <script src="./assets/js/audio-engine.js" defer></script>
+  <script src="./assets/js/game-logic.js" defer></script>
+</body>
+</html>
