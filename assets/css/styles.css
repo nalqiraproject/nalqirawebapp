@@ -12,7 +12,6 @@ html, body {
   user-select: none;
 }
 
-/* Tempelkan CSS lama dari Styles.html di bawah ini (tanpa tag <style>) */
   :root {
     --forest: #354D45;
     --forest-dark: #23352F;
@@ -230,6 +229,26 @@ html, body {
     z-index: 10;
   }
 
+  .home-screen {
+    justify-content: flex-start;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    gap: clamp(14px, 2.5vh, 24px);
+    padding: 68px 20px 28px 20px;
+  }
+
+  .home-screen > * {
+    flex-shrink: 0;
+  }
+
+  @media (min-height: 680px) and (orientation: landscape) {
+    .home-screen {
+      justify-content: center;
+    }
+  }
+
   /* ================= LAYAR 1: BERANDA BRAND ================= */
   .brand-hero {
     display: flex;
@@ -280,46 +299,49 @@ html, body {
   }
 
   .main-title {
-    font-size: 36px;
+    font-size: clamp(28px, 4.2vw, 38px);
     font-weight: 700;
     color: var(--forest);
     line-height: 1.05;
   }
 
-  /* Tab Kategori */
+  /* Tab Kategori Ramah Anak */
   .category-bar {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 10px;
-    margin: 4px auto;
+    gap: 12px;
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
   }
 
   .cat-pill {
     background: var(--ivory);
-    border: 2.5px solid var(--sand-dark);
-    border-radius: 18px;
-    padding: 8px 18px;
-    font-size: 16px;
-    font-weight: 600;
+    border: 3px solid var(--sand-dark);
+    border-radius: 22px;
+    padding: 10px 20px;
+    font-size: 17px;
+    font-weight: 700;
     color: var(--text-muted);
     cursor: pointer;
-    box-shadow: 0 4px 0 var(--sand-dark);
+    box-shadow: 0 5px 0 var(--sand-dark);
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    transition: all 0.14s ease;
+    gap: 10px;
+    transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
   }
 
   .cat-emoji {
-    font-size: 20px;
+    font-size: 28px;
+    line-height: 1;
   }
 
   .cat-pill.active {
     background: var(--forest);
     border-color: var(--forest);
     color: var(--ivory);
-    box-shadow: 0 5px 0 var(--forest-dark);
+    box-shadow: 0 6px 0 var(--forest-dark);
     transform: translateY(-2px);
   }
 
@@ -327,24 +349,26 @@ html, body {
   .portal-grid {
     display: flex;
     justify-content: center;
-    gap: 20px;
+    align-items: stretch;
+    gap: 22px;
     width: 100%;
-    max-width: 580px;
+    max-width: 660px;
     margin: 0 auto;
   }
 
   .mode-card {
     flex: 1;
     background: var(--ivory);
-    border: 3px solid var(--sand-dark);
-    border-radius: 28px;
-    padding: 16px 14px;
-    box-shadow: 0 8px 0 var(--sand-dark), 0 14px 25px rgba(53, 77, 69, 0.08);
+    border: 3.5px solid var(--sand-dark);
+    border-radius: 30px;
+    padding: clamp(18px, 2.8vh, 26px) 18px;
+    box-shadow: 0 9px 0 var(--sand-dark), 0 14px 25px rgba(53, 77, 69, 0.08);
     cursor: pointer;
     text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     transition: transform 0.12s ease, border-color 0.15s ease;
   }
   .mode-card:active {
@@ -353,31 +377,31 @@ html, body {
   }
 
   .mode-badge {
-    background: rgba(53, 77, 69, 0.1);
+    background: rgba(53, 77, 69, 0.12);
     color: var(--forest);
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    padding: 4px 12px;
+    padding: 5px 14px;
     border-radius: 999px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
 
   .badge-gold {
-    background: rgba(224, 169, 72, 0.2);
+    background: rgba(224, 169, 72, 0.24);
     color: var(--gold-dark);
   }
 
   .mode-visual {
-    font-size: 52px;
-    line-height: 1.15;
-    margin: 2px 0;
+    font-size: clamp(64px, 9vh, 84px);
+    line-height: 1.1;
+    margin: 4px 0 6px 0;
   }
 
   .mode-title {
-    font-size: 20px;
+    font-size: 23px;
     font-weight: 700;
     color: var(--forest);
     margin-top: 4px;
@@ -385,31 +409,30 @@ html, body {
 
   .mode-desc {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--text-muted);
-    margin-top: 3px;
+    margin-top: 4px;
   }
 
-  /* Bar Bawah Beranda */
+  /* Bar Status Bawah Beranda (Hanya Muncul Saat Loading/Error) */
   .bottom-bar {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
     width: 100%;
-    max-width: 720px;
+    max-width: 660px;
     margin: 0 auto;
-    gap: 12px;
   }
 
   .status-pill-box {
     display: flex;
     align-items: center;
     gap: 10px;
-    background: rgba(250, 248, 245, 0.85);
+    background: rgba(250, 248, 245, 0.9);
     border: 2px solid var(--sand-dark);
     border-radius: 999px;
-    padding: 8px 16px;
+    padding: 8px 18px;
   }
 
   .status-avatar {
@@ -421,6 +444,41 @@ html, body {
     font-size: 13px;
     font-weight: 600;
     color: var(--text-muted);
+  }
+
+  /* Responsif Layar Portrait / Tablet Vertikal */
+  @media (orientation: portrait) {
+    .home-screen {
+      justify-content: flex-start;
+      padding: 72px 18px 34px 18px;
+      gap: 16px;
+    }
+
+    .category-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 440px;
+      gap: 10px;
+    }
+
+    .cat-pill {
+      justify-content: center;
+      padding: 11px 14px;
+    }
+
+    .portal-grid {
+      flex-direction: column;
+      max-width: 440px;
+      gap: 16px;
+    }
+
+    .mode-card {
+      padding: 18px 16px;
+    }
+
+    .mode-visual {
+      font-size: 64px;
+    }
   }
 
   /* ================= LAYAR 2: PAPAN BELAJAR MONTESSORI ================= */
@@ -461,17 +519,25 @@ html, body {
     border-radius: 22px;
     padding: 12px;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(0, 1fr));
+    place-items: center;
     gap: 14px;
   }
 
   @media (min-width: 640px) {
-    .cards-grid { grid-template-columns: repeat(3, 1fr); }
+    .cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 
   @media (min-width: 1024px) {
-    .cards-grid { grid-template-columns: repeat(4, 1fr); }
+    .cards-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  /* Grid Khusus Mode Kuis 4 Pilihan (2x2 Simetris di Semua Orientasi) */
+  .cards-grid.quiz-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+    place-items: center;
   }
 
   .slide-left { animation: slideLeftAnim 0.25s ease; }
@@ -486,11 +552,17 @@ html, body {
     100% { opacity: 1; transform: translateX(0); }
   }
 
-  /* Kartu Objek Full Frame + Label Pil */
+  /* Kartu Objek Persegi 1:1 + Label Pil */
   .animal-card {
     position: relative;
+    aspect-ratio: 1 / 1;
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
     min-width: 0;
     min-height: 0;
+    place-self: center;
     overflow: hidden;
     border-radius: 20px;
     padding: 0;
@@ -501,9 +573,14 @@ html, body {
     border: 3px solid #FFFFFF;
     background: #FFFFFF;
     box-shadow: 0 6px 0 rgba(53, 77, 69, 0.16), 0 4px 12px rgba(0,0,0,0.06);
-    width: 100%;
-    height: 100%;
     transform-origin: center bottom;
+  }
+
+  @media (orientation: portrait) {
+    .animal-card {
+      width: 100%;
+      height: auto;
+    }
   }
 
   .animal-card::after {
@@ -695,6 +772,7 @@ html, body {
   .preview-img {
     width: 104px;
     height: 104px;
+    aspect-ratio: 1 / 1;
     object-fit: cover;
     border-radius: 16px;
     border: 2.5px solid var(--sand-dark);
@@ -724,7 +802,7 @@ html, body {
     letter-spacing: 0.05em;
   }
 
-  @media (max-width: 540px) {
+  @media (max-width: 540px), (orientation: portrait) {
     .game-layout { flex-direction: column; }
     .side-panel {
       width: 100%;

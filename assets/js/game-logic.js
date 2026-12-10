@@ -1,4 +1,3 @@
-
   const SatwaGame = {
     allItemsDB: [],
     activeItems: [],
@@ -13,7 +12,7 @@
     touchStartY: 0,
     isSwiping: false,
 
-        init: function() {
+    init: function() {
       this.loadBrandLogo();
       this.bindEvents();
       this.bindSwipeEvents();
@@ -37,7 +36,6 @@
 
       mainLogo.src = logoUrl;
       hudLogo.src = logoUrl;
-      
     },
 
     enterFullscreen: function() {
@@ -70,15 +68,27 @@
       return 4;
     },
 
+    getQuizChoiceCount: function() {
+      if (this.selectedCategory === 'satwa') {
+        return Math.min(4, this.activeItems.length);
+      }
+      return Math.min(this.getItemsPerPage(), this.activeItems.length);
+    },
+
     fetchData: async function() {
+      const statusBar = document.getElementById('home-status-bar');
       const statusEl = document.getElementById('loading-status');
+      statusBar.classList.remove('hidden');
+
       try {
         const response = await fetch(
           NalqiraConfig.SUPABASE_URL + '/rest/v1/learning_items?select=*&order=id.asc',
           {
-            headers: { 'apikey': NalqiraConfig.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + NalqiraConfig.SUPABASE_ANON_KEY }
+            headers: {
+              'apikey': NalqiraConfig.SUPABASE_ANON_KEY,
+              Authorization: 'Bearer ' + NalqiraConfig.SUPABASE_ANON_KEY
+            }
           }
-    
         );
 
         if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -102,44 +112,49 @@
           };
         });
 
-        this.selectCategory(this.selectedCategory);
+        this.selectCategory(this.selectedCategory, false);
       } catch (err) {
-        statusEl.textContent = 'Gagal terhubung ke Supabase. Cek tabel learning_items & API Key.';
+        statusBar.classList.remove('hidden');
+        statusEl.textContent = 'Gagal terhubung ke server. Periksa koneksi internet.';
         showDebugAlert('Supabase Fetch: ' + err.message);
       }
     },
 
-    selectCategory: function(catKey) {
+    selectCategory: function(catKey, announceVoice) {
       this.selectedCategory = catKey;
       const catInfo = NalqiraConfig.CATEGORIES[catKey];
 
-      // Perbarui tampilan tombol tab kategori
       document.querySelectorAll('.cat-pill').forEach(function(btn) {
         btn.classList.toggle('active', btn.getAttribute('data-cat') === catKey);
       });
 
-      // Perbarui judul & ikon portal beranda
       if (catInfo) {
         document.getElementById('main-app-title').textContent = catInfo.title;
         document.getElementById('portal-explore-icon').textContent = catInfo.icon;
+
+        if (announceVoice && !AudioEngine.isMuted) {
+          AudioEngine.stopAll();
+          AudioEngine.speakFallback(catInfo.title);
+        }
       }
 
-      // Filter item sesuai kategori terpilih & preload aset kategori tersebut
       this.activeItems = this.allItemsDB.filter(function(item) {
         return item.category === catKey;
       });
 
       AudioEngine.preloadItems(this.activeItems);
 
+      const statusBar = document.getElementById('home-status-bar');
       const statusEl = document.getElementById('loading-status');
       if (this.activeItems.length > 0) {
-        statusEl.textContent = 'Siap! ' + this.activeItems.length + ' objek di ' + catInfo.title + ' siap dimainkan!';
+        statusBar.classList.add('hidden');
       } else {
-        statusEl.textContent = 'Kategori ' + catInfo.title + ' belum memiliki data di database.';
+        statusBar.classList.remove('hidden');
+        statusEl.textContent = 'Kategori ' + catInfo.title + ' belum memiliki data.';
       }
     },
 
-        showScreen: function(screenId) {
+    showScreen: function(screenId) {
       document.getElementById('screen-home').classList.add('hidden');
       document.getElementById('screen-game').classList.add('hidden');
       document.getElementById('screen-reward').classList.add('hidden');
@@ -151,14 +166,13 @@
       document.getElementById('hud-banner').classList.toggle('hidden', isHome || screenId === 'screen-reward');
     },
 
-
     goHome: function() {
       AudioEngine.stopAll();
       this.showScreen('screen-home');
     },
 
     start: function(mode) {
-      this.enterFullscreen(); // Otomatis masuk mode layar penuh saat permainan dimulai
+      this.enterFullscreen();
 
       if (this.activeItems.length === 0) {
         alert('Data untuk kategori ini masih kosong di tabel Supabase.');
@@ -171,8 +185,10 @@
       this.showScreen('screen-game');
 
       const paginationBar = document.getElementById('pagination-bar');
+      const board = document.getElementById('animals-board');
 
       if (mode === 'explore') {
+        board.classList.remove('quiz-grid');
         paginationBar.classList.remove('hidden');
         document.getElementById('banner-instruction').textContent = 'Ayo ketuk gambarnya untuk berkenalan!';
         document.getElementById('side-label').textContent = 'Lihat Contohnya!';
@@ -183,6 +199,7 @@
         const openingUrl = NalqiraConfig.STORAGE_BASE + NalqiraConfig.SYSTEM_AUDIO_FOLDER + 'opening.mp3';
         AudioEngine.play('opening', openingUrl, 'Ayo ketuk gambarnya untuk berkenalan!');
       } else {
+        board.classList.toggle('quiz-grid', this.selectedCategory === 'satwa');
         paginationBar.classList.add('hidden');
         document.getElementById('side-label').textContent = 'Target Kuis';
         this.nextQuizQuestion();
@@ -241,6 +258,7 @@
 
     renderExplorePage: function(slideDirection) {
       const board = document.getElementById('animals-board');
+      board.classList.remove('quiz-grid');
       board.innerHTML = '';
 
       board.classList.remove('slide-left', 'slide-right');
@@ -280,7 +298,7 @@
       setTimeout(function() { ripple.remove(); }, 550);
     },
 
-        onItemTap: function(item, cardEl, event) {
+    onItemTap: function(item, cardEl, event) {
       const rect = cardEl.getBoundingClientRect();
       const cx = event.clientX || (rect.left + rect.width / 2);
       const cy = event.clientY || (rect.top + rect.height / 2);
@@ -292,7 +310,7 @@
         const randomAnim = Math.random() > 0.5 ? 'anim-jelly' : 'anim-wiggle';
         this.triggerCardAnimation(cardEl, randomAnim);
 
-        document.getElementById('active-animal-visual').innerHTML = 
+        document.getElementById('active-animal-visual').innerHTML =
           '<img src="' + item.imageUrl + '" class="preview-img" onerror="this.outerHTML=\'✨\'">';
         document.getElementById('active-animal-name').textContent = item.name;
         this.spawnSparkles(cx, cy, 10);
@@ -315,7 +333,6 @@
         } else {
           this.triggerCardAnimation(cardEl, 'anim-wrong');
 
-          // Pilih secara acak antara Wrong.mp3 (wrong1) dan Wrong2.mp3 (wrong2)
           const isFirstWrong = Math.random() < 0.5;
           const chosenWrongKey = isFirstWrong ? 'wrong1' : 'wrong2';
           const chosenWrongFile = isFirstWrong ? 'Wrong.mp3' : 'Wrong2.mp3';
@@ -334,11 +351,12 @@
 
     nextQuizQuestion: function() {
       const board = document.getElementById('animals-board');
+      board.classList.toggle('quiz-grid', this.selectedCategory === 'satwa');
       board.innerHTML = '';
 
-      const perPage = Math.min(this.getItemsPerPage(), this.activeItems.length);
+      const choiceCount = this.getQuizChoiceCount();
       const shuffled = this.activeItems.slice().sort(function() { return 0.5 - Math.random(); });
-      const choices = shuffled.slice(0, perPage);
+      const choices = shuffled.slice(0, choiceCount);
 
       this.quizTarget = choices[Math.floor(Math.random() * choices.length)];
 
@@ -441,15 +459,13 @@
     bindEvents: function() {
       const self = this;
 
-      // Klik tombol pilih kategori
       document.querySelectorAll('.cat-pill').forEach(function(btn) {
         btn.addEventListener('click', function() {
           self.enterFullscreen();
-          self.selectCategory(btn.getAttribute('data-cat'));
+          self.selectCategory(btn.getAttribute('data-cat'), true);
         });
       });
 
-      document.getElementById('btn-start-main').addEventListener('click', function() { self.start('explore'); });
       document.getElementById('portal-explore').addEventListener('click', function() { self.start('explore'); });
       document.getElementById('portal-quiz').addEventListener('click', function() { self.start('quiz'); });
       document.getElementById('btn-back').addEventListener('click', function() { self.goHome(); });
@@ -473,4 +489,4 @@
     }
   };
 
- SatwaGame.init();
+  SatwaGame.init();
